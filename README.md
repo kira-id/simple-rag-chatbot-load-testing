@@ -1,25 +1,23 @@
-# Simple RAG Chatbot Load Testing
+# Load Test Your Vector Search API Before It Breaks
 
-This repository provides a simple, focused load-testing harness for vector-search APIs using [k6](https://k6.io/).
-It simulates concurrent users sending random vectors and requesting the top-N nearest neighbors, helping you validate performance and scalability before deploying your RAG (Retrieval-Augmented Generation) chatbot or semantic-search backend.
+This repository provides a focused, production-ready load testing tool for vector search APIs using [k6](https://k6.io/). It generates realistic concurrent traffic by sending random vectors to your endpoint and measuring how it performs under pressure - perfect for validating RAG chatbots, semantic search backends, or any vector similarity service before deployment.
 
-## Why This Repository
+## The Problem This Solves
 
-When you build a RAG chatbot or any system that relies on vector similarity search, the retrieval step is often the bottleneck.
-This repo lets you stress-test that step in isolation: generate synthetic queries, fire them at your API endpoint, and measure latency, throughput, and error rates under load.
+Vector search is the hidden bottleneck in modern AI applications. When you're building a RAG chatbot or semantic search system, the retrieval step - finding nearest neighbors in high-dimensional space - often becomes the performance bottleneck under real user load. This tool lets you stress-test that critical component in isolation, so you can catch scalability issues before they impact users.
 
-## Use Cases
+## When You Need This
 
-- **Pre-launch validation**: Confirm your vector DB (Pinecone, Weaviate, Qdrant, Milvus, etc.) can handle the expected traffic.
-- **Capacity planning**: Find the breaking point so you can scale infrastructure before users notice.
-- **Regression testing**: Catch performance regressions after index updates or model changes.
-- **Benchmarking**: Compare different vector DBs or indexing strategies under identical load.
+- **Before launching your RAG application**: Validate your vector database can handle production traffic
+- **Capacity planning**: Discover your breaking point and scale infrastructure proactively
+- **Performance regression testing**: Catch slowdowns after model updates or index changes
+- **Vendor benchmarking**: Compare Pinecone, Weaviate, Qdrant, Milvus, or custom solutions under identical load conditions
 
 ## Quick Start
 
-1. Install k6 (see [Installation](#installation) below).
-2. Set your API endpoint and key in `env.js`.
-3. Run a 30-second test with 100 virtual users:
+1. Install k6 (see [Installation](#installation) below)
+2. Configure your API endpoint in `env.js`
+3. Launch a test with 100 concurrent users for 30 seconds:
 
 ```bash
 k6 run -e TOP_N=3 --vus 100 --duration 30s script.js
@@ -27,89 +25,85 @@ k6 run -e TOP_N=3 --vus 100 --duration 30s script.js
 
 ## Installation
 
-### Install k6 on Ubuntu/Debian
+### Ubuntu/Debian Setup
 
 ```bash
-# Add the k6 signing key
+# Add k6 signing key
 sudo gpg -k
 sudo gpg --no-default-keyring \
          --keyring /usr/share/keyrings/k6-archive-keyring.gpg \
          --keyserver hkp://keyserver.ubuntu.com:80 \
          --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
 
-# Add the k6 repository
+# Add repository and install
 echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | \
 sudo tee /etc/apt/sources.list.d/k6.list
-
-# Install k6
 sudo apt-get update
 sudo apt-get install k6
 ```
 
-For other platforms, see the [official k6 installation guide](https://k6.io/docs/get-started/installation/).
+For macOS, Windows, or other platforms, follow the [official k6 installation guide](https://k6.io/docs/get-started/installation/).
 
-## Usage
+## Configuration
 
-### Configuration
+Edit `env.js` with your API details:
 
-Edit `env.js` to match your environment:
-
-```js
+```javascript
 export const url = 'https://your-api.example.com/v1/vector/search';
 export const api_key = 'your-api-key-here';
-export const vector_dim = 768; // dimension of your embeddings
+export const vector_dim = 768; // Match your embedding dimension
 ```
 
-### Running Tests
+## Running Tests
 
-Basic run (1 VU, 30 s):
-
+### Basic Test
 ```bash
 k6 run script.js
 ```
 
-Customize load:
-
+### Custom Load Scenarios
 ```bash
-# 100 virtual users, 30 seconds, top-3 results
+# 100 users, 30 seconds, top-3 results
 k6 run -e TOP_N=3 --vus 100 --duration 30s script.js
 
-# 500 VUs, 5 minutes, top-5 results
+# 500 users, 5 minutes, top-5 results
 k6 run -e TOP_N=5 --vus 500 --duration 5m script.js
 ```
 
-### Understanding Results
+## Understanding Results
 
-k6 outputs real-time metrics:
+The tool outputs key metrics in real-time:
 
-- **http_req_duration**: P95/P99 latency.
-- **http_reqs**: Requests per second (throughput).
-- **checks**: Pass/fail rate for status 200 and valid JSON responses.
+- **Latency**: P95/P99 response times
+- **Throughput**: Requests per second your API can handle
+- **Error Rate**: Failed requests and invalid responses
 
-For deeper analysis, pipe output to a file or integrate with Grafana/Prometheus.
+For advanced analysis, pipe output to files or integrate with monitoring tools like Grafana.
 
-## Development Progress
+## Current Capabilities
 
-- ✅ Basic load generator with configurable vector dimension and top-N.
-- ✅ Environment-based API key and endpoint.
-- ✅ Simple health checks (status 200 + JSON parsing).
+✅ **Configurable vector generation**: Set any embedding dimension
+✅ **Top-N flexibility**: Test different result sizes via environment variable
+✅ **API key authentication**: Secure endpoint access
+✅ **Automatic health checks**: Validates 200 responses and JSON parsing
+✅ **Concurrent user simulation**: Realistic load patterns
 
-## What This Repository Does Not Yet Solve
+## Known Limitations
 
-- **No custom vector distributions**: Vectors are uniform random; real-world embeddings may cluster differently.
-- **No query logging**: You cannot replay or inspect the exact vectors sent.
-- **No multi-endpoint testing**: Only one URL is supported at a time.
-- **No authentication beyond API keys**: No OAuth, JWT, or other schemes.
+- **Uniform random vectors**: Doesn't simulate real embedding distributions
+- **No query logging**: Cannot replay or inspect specific test vectors
+- **Single endpoint**: Tests one URL at a time
+- **Basic authentication**: API keys only (no OAuth/JWT)
 
 ## Contributing
 
-Contributions are welcome under the Apache-2.0 license. Open an issue or submit a PR for:
+This project welcomes contributions under Apache-2.0 license. Help wanted for:
 
-- Additional vector-generation strategies.
-- Support for more authentication methods.
-- Logging/replay capabilities.
-- Multi-endpoint or A/B testing features.
+- Realistic vector distribution generators
+- Multi-endpoint and A/B testing
+- Advanced authentication methods
+- Query logging and replay features
 
 ## License
 
-This project is licensed under the [Apache License 2.0](LICENSE).
+Apache License 2.0 - see [LICENSE](LICENSE) file for details.
