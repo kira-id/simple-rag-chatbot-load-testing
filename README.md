@@ -1,9 +1,9 @@
-# Load Testing for Vector Search APIs
+# Simple RAG Chatbot Load Testing
 
 This repository provides a simple, focused load-testing harness for vector-search APIs using [k6](https://k6.io/).
 It simulates concurrent users sending random vectors and requesting the top-N nearest neighbors, helping you validate performance and scalability before deploying your RAG (Retrieval-Augmented Generation) chatbot or semantic-search backend.
 
-## Background
+## Why This Repository
 
 When you build a RAG chatbot or any system that relies on vector similarity search, the retrieval step is often the bottleneck.
 This repo lets you stress-test that step in isolation: generate synthetic queries, fire them at your API endpoint, and measure latency, throughput, and error rates under load.
